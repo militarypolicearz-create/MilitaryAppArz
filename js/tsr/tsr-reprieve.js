@@ -1,3 +1,28 @@
+const TSR_REPRIEVE_DATA = {
+    '5_6': {
+        title: "Младший офицерский состав [5-6 ранги]",
+        items: [
+            "Организовать и провести 2 тренировки/лекции для младшего состава",
+            "Сделать 30 материалов на заводе ТСР",
+            "Выполнить 2 РП-поручения от старшего состава",
+            "Выдать 2 РП-поручения сотрудникам младшего состава",
+            "Участие в устранении ЧС на базе (своей или чужой) 1 раз",
+            "Сделать 1 качественную Скриншот-Ситуацию (SS) на профильную тематику"
+        ]
+    },
+    '7_8': {
+        title: "Старший офицерский состав [7-8 ранги]",
+        items: [
+            "Организовать и провести 3 тренировки/лекции",
+            "Сделать 30 материалов на заводе ТСР",
+            "Помочь руководству на собеседовании (призыве) 3 раза",
+            "Провести 3 пеших патруля территории базы (по 20 минут)",
+            "Сделать 1 качественную Скриншот-Ситуацию (SS) на профильную тематику",
+            "Выполнить личное, сложное РП-поручение от Лидера фракции"
+        ]
+    }
+};
+
 function renderTSRReprieve() {
     if (typeof hideAllMainAreas === 'function') hideAllMainAreas();
     if (typeof showMainArea === 'function') showMainArea('tsrArea');
@@ -9,67 +34,103 @@ function renderTSRReprieve() {
     const area = document.getElementById('tsrArea');
     if (!area) return;
 
+    const currentRank = (currentUser && currentUser.position) ? currentUser.position : '';
+    const currentName = (currentUser && currentUser.username) ? currentUser.username : '';
+
+    let currentRankNum = 5; 
+    const rankMatch = currentRank.match(/\[(\d+)\]/);
+    if (rankMatch) {
+        currentRankNum = parseInt(rankMatch[1], 10);
+    } else {
+        const lowerRank = currentRank.toLowerCase();
+        if (lowerRank.includes('надзиратель') && !lowerRank.includes('ст.')) currentRankNum = 5;
+        else if (lowerRank.includes('начальник блока')) currentRankNum = 6;
+        else if (lowerRank.includes('инспектор') && !lowerRank.includes('начальник')) currentRankNum = 7;
+        else if (lowerRank.includes('начальник инспекции')) currentRankNum = 8;
+    }
+
+    let defaultRankKey = (currentRankNum >= 7) ? '7_8' : '5_6';
+
+    const ranks5to8 = [
+        "Надзиратель [5]",
+        "Начальник блока [6]",
+        "Инспектор [7]",
+        "Начальник инспекции [8]"
+    ];
+
+    let selectedRank = ranks5to8[0];
+    if (currentRankNum === 6) selectedRank = ranks5to8[1];
+    else if (currentRankNum === 7) selectedRank = ranks5to8[2];
+    else if (currentRankNum >= 8) selectedRank = ranks5to8[3];
+
+    let bossOptions = ranks5to8.map(r => 
+        `<option value="${r}" ${r === selectedRank ? 'selected' : ''}>${r}</option>`
+    ).join('');
+
     area.innerHTML = `
         <div class="tsr59-container">
             <div class="tsr59-header">
                 <h2 class="tsr59-header__title">Снятие выговоров 5-8</h2>
-                <div class="tsr59-header__subtitle">Заявление на снятие служебного выговора с подсчётом баллов</div>
+                                <div class="tsr59-header__subtitle tsr59-header__notice">Нужно выполнить ЛЮБЫЕ 3 пункта из списка. Вставь ссылки в нужные пункты — остальные не попадут в отчёт.</div>
             </div>
 
             <div class="tsr59-form">
                 <div class="tsr59-row">
                     <div class="tsr59-field">
-                        <label>Имя и фамилия (на англ.)</label>
-                        <input type="text" id="rep_name" placeholder="Имя_Фамилия">
+                        <label>Ваше имя</label>
+                        <input type="text" id="tsrRep_name" value="${escapeHtml(currentName)}" placeholder="Имя_Фамилия" readonly class="tsr-readonly">
                     </div>
                     <div class="tsr59-field">
-                        <label>Ссылка на выписку из Мэрии</label>
-                        <input type="text" id="rep_cityhall_link" value="https://imgur.com/a/..." placeholder="https://...">
+                        <label>Ваш ранг</label>
+                        <select id="tsrRep_boss_select">
+                            ${bossOptions}
+                        </select>
                     </div>
                 </div>
 
                 <div class="tsr59-row">
-                    <div class="tsr59-field" style="grid-column: 1 / -1;">
-                        <label>За что был получен выговор (пункт устава/ФП)</label>
-                        <input type="text" id="rep_reason" placeholder="Например: Пункт 2.5 Запрещено заниматься личными делами">
+                    <div class="tsr59-field">
+                        <label>Ссылка на пакет документов</label>
+                        <input type="text" id="tsrRep_docs_pack" placeholder="https://forum.arizona-rp.com/threads/...">
+                    </div>
+                    <div class="tsr59-field">
+                        <label>Выберите список требований</label>
+                        <select id="tsrRep_rank">
+                            <option value="5_6" ${defaultRankKey === '5_6' ? 'selected' : ''}>Младший офицерский состав [5-6 ранги]</option>
+                            <option value="7_8" ${defaultRankKey === '7_8' ? 'selected' : ''}>Старший офицерский состав [7-8 ранги]</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="tsr59-section-title">Проделанная работа и доказательства</div>
-
-                <div class="tsr59-days" id="rep_days_container"></div>
-
-                <div class="tsr59-add-actions">
-                    <button class="btn small" id="rep_add_day">+ Добавить блок работы</button>
-                </div>
-
-                <div class="tsr59-total tsr59-total--grand" id="rep_total_container">
-                    <span>Всего баллов набрано:</span>
-                    <strong id="rep_total_points">0</strong>
-                </div>
+                <div class="tsr59-section-title">Выполненные работы (выберите 3 пункта и вставьте ссылки)</div>
+                <div id="tsrRepChecklist" class="tsr59-checklist"></div>
 
                 <div class="tsr59-row">
                     <div class="tsr59-field">
-                        <label>Подпись (вручную)</label>
-                        <input type="text" id="rep_signature" placeholder="Подпись">
+                        <label>Дата подачи</label>
+                        <input type="text" id="tsrRep_date" value="${tsrReportToday()}" placeholder="ДД.ММ.ГГ">
+                    </div>
+                    <div class="tsr59-field">
+                        <label>Подпись</label>
+                        <input type="text" id="tsrRep_signature" value="${getInitials(currentName) || 'JK'}" placeholder="JK">
                     </div>
                 </div>
 
-                <div class="tsr59-buttons">
-                    <button class="btn" id="rep_generate">Сгенерировать заявление</button>
-                    <button class="btn ghost" id="rep_clear">Очистить</button>
+                <div class="tsr-actions">
+                    <button class="tsr-btn-primary" id="tsrRepGenerateBtn">Сгенерировать отчёт</button>
+                    <button class="btn ghost" id="tsrRepClearBtn">Очистить</button>
                 </div>
             </div>
 
-            <div class="tsr59-result" id="rep_result" style="display: none;">
-                <div class="tsr59-result__header">
-                    <h3>Готовый BBCode</h3>
-                    <div class="tsr59-result__buttons">
-                        <button class="btn small" id="rep_copy">Скопировать</button>
-                        <button class="btn small ghost" id="rep_download">Скачать .txt</button>
+            <div class="tsr-result" id="tsrRepResult" style="display: none; margin-top: 20px;">
+                <div class="tsr-result__header">
+                    <h3>Готовый код отчёта</h3>
+                    <div style="display: flex; gap: 0.625rem;">
+                        <button class="btn small" id="tsrRepCopyBtn">Скопировать</button>
+                        <button class="btn small ghost" id="tsrRepDownloadBtn">Скачать .txt</button>
                     </div>
                 </div>
-                <pre class="tsr59-result__code" id="rep_code"></pre>
+                <pre class="tsr-result__code" id="tsrRepCode"></pre>
             </div>
         </div>
     `;
@@ -78,408 +139,135 @@ function renderTSRReprieve() {
 }
 
 function initTSRReprieve() {
-    const nameInput = document.getElementById('rep_name');
-    if (nameInput && typeof currentUser !== 'undefined' && currentUser) {
-        nameInput.value = currentUser.username || '';
-    }
+    const rankSelect = document.getElementById('tsrRep_rank');
+    const checklist = document.getElementById('tsrRepChecklist');
 
-    const container = document.getElementById('rep_days_container');
-    if (container) container.innerHTML = '';
+    function renderChecklist() {
+        const key = rankSelect.value;
+        const data = TSR_REPRIEVE_DATA[key];
+        if (!data) return;
 
-    addReprieveDay();
-
-    document.getElementById('rep_add_day')?.addEventListener('click', addReprieveDay);
-    document.getElementById('rep_generate')?.addEventListener('click', generateTSRReprieve);
-    document.getElementById('rep_clear')?.addEventListener('click', () => renderTSRReprieve());
-    document.getElementById('rep_copy')?.addEventListener('click', copyTSRReprieve);
-    document.getElementById('rep_download')?.addEventListener('click', downloadTSRReprieve);
-}
-
-function addReprieveDay() {
-    const container = document.getElementById('rep_days_container');
-    if (!container) return;
-
-    const existingDays = container.querySelectorAll('.tsr59-day');
-    const dayIndex = existingDays.length + 1;
-    
-    const today = new Date().toISOString().slice(0, 10);
-
-    const day = document.createElement('div');
-    day.className = 'tsr59-day';
-    day.dataset.dayIndex = dayIndex;
-
-    day.innerHTML = `
-        <div class="tsr59-day__head">
-            <div class="tsr59-day__num">${dayIndex}</div>
-            <input type="date" class="tsr59-day__date" value="${today}">
-            <div class="tsr59-day__total">Баллов в блоке: <strong class="tsr59-day__total-value">0</strong></div>
-            <button class="tsr59-day__remove" type="button" title="Удалить блок">×</button>
-        </div>
-        <div class="tsr59-day__actions tsr59-actions"></div>
-        <div class="tsr59-day__footer">
-            <button class="btn small tsr59-day__add-action" type="button">+ Добавить пункт</button>
-        </div>
-    `;
-
-    container.appendChild(day);
-
-    day.querySelector('.tsr59-day__remove').addEventListener('click', () => {
-        day.remove();
-        renumberReprieveDays();
-        recalcReprieveTotal();
-        recalcDatesFromBottom();
-    });
-
-    day.querySelector('.tsr59-day__add-action').addEventListener('click', () => {
-        addReprieveAction(day.querySelector('.tsr59-day__actions'));
-        recalcReprieveTotal();
-    });
-
-    day.querySelector('.tsr59-day__date').addEventListener('change', () => {
-        recalcDatesFromBottom();
-        recalcReprieveTotal();
-    });
-
-    addReprieveAction(day.querySelector('.tsr59-day__actions'));
-    recalcReprieveTotal();
-    recalcDatesFromBottom();
-}
-
-function recalcDatesFromBottom() {
-    const days = Array.from(document.querySelectorAll('#rep_days_container .tsr59-day'));
-    if (days.length === 0) return;
-
-    const lastDay = days[days.length - 1];
-    const lastDateInput = lastDay.querySelector('.tsr59-day__date');
-    if (!lastDateInput || !lastDateInput.value) return;
-
-    let currentDate = new Date(lastDateInput.value);
-
-    for (let i = days.length - 2; i >= 0; i--) {
-        currentDate.setDate(currentDate.getDate() - 1);
-        const dateInput = days[i].querySelector('.tsr59-day__date');
-        if (dateInput) {
-            dateInput.value = currentDate.toISOString().slice(0, 10);
-        }
-    }
-}
-
-function renumberReprieveDays() {
-    const days = document.querySelectorAll('#rep_days_container .tsr59-day');
-    days.forEach((day, i) => {
-        day.dataset.dayIndex = i + 1;
-        const num = day.querySelector('.tsr59-day__num');
-        if (num) num.textContent = i + 1;
-    });
-}
-
-function addReprieveAction(container) {
-    if (!container) return;
-
-    const index = container.children.length + 1;
-    const row = document.createElement('div');
-    row.className = 'tsr59-action-row';
-    row.dataset.index = index;
-
-    row.innerHTML = `
-        <div class="tsr59-action-num">${index}.</div>
-        <div class="tsr59-action-body">
-            <div class="tsr59-action-input-wrap">
-                <input type="text" class="tsr59-action-input rep-action-name" placeholder="Начните вводить действие..." autocomplete="off">
-                <div class="tsr59-suggestions rep-suggestions" style="display: none;"></div>
-            </div>
-            <div class="tsr59-action-info">
-                <span class="tsr59-action-points">Баллы: 0</span>
-                <span class="tsr59-action-limit"></span>
-                <span class="tsr59-limit-badge"></span>
-            </div>
-            <div class="tsr59-action-controls">
-                <div class="tsr59-action-qty">
-                    <label>Кол-во:</label>
-                    <input type="number" class="tsr59-action-qty-input rep-action-qty" min="1" value="1">
+        checklist.innerHTML = data.items.map((item) => `
+            <div class="tsr59-check-card">
+                <div class="tsr59-check-header" style="margin-bottom: 12px;">
+                    <div class="tsr59-check-text">${escapeHtml(item)}</div>
                 </div>
-                <div class="tsr59-action-link">
-                    <label>Ссылка:</label>
-                    <input type="text" class="tsr59-action-link-input rep-action-link" placeholder="https://imgur.com/...">
+                <div class="tsr59-links-wrap" data-item="${escapeHtml(item)}">
+                    <div class="tsr59-link-row">
+                        <input type="url" class="tsr59-proof-link" placeholder="Ссылка на доказательство (https://...)">
+                    </div>
+                    <button type="button" class="tsr59-add-link-btn">+ Добавить ссылку</button>
                 </div>
-            </div>
-        </div>
-        <button class="tsr59-action-remove" type="button" title="Удалить">×</button>
-    `;
-
-    container.appendChild(row);
-
-    const nameInput = row.querySelector('.rep-action-name');
-    const suggestions = row.querySelector('.rep-suggestions');
-    const pointsEl = row.querySelector('.tsr59-action-points');
-    const qtyInput = row.querySelector('.rep-action-qty');
-    const limitEl = row.querySelector('.tsr59-action-limit');
-    const limitBadge = row.querySelector('.tsr59-limit-badge');
-    
-    let selectedAction = null;
-
-    const updatePointsDisplay = () => {
-        let qty = parseInt(qtyInput.value) || 1;
-        
-        if (selectedAction && selectedAction.maxPointsPerDay) {
-            const maxQty = Math.floor(selectedAction.maxPointsPerDay / selectedAction.points);
-            if (qty > maxQty) {
-                qty = maxQty;
-                qtyInput.value = qty;
-                showError(`Максимум ${maxQty} шт. в день (${selectedAction.maxPointsPerDay} баллов)`);
-            }
-        }
-
-        const total = selectedAction ? selectedAction.points * qty : 0;
-        pointsEl.textContent = `Баллы: ${total}`;
-        
-        if (!selectedAction) {
-            limitBadge.textContent = '';
-            limitBadge.className = 'tsr59-limit-badge';
-            limitEl.textContent = '';
-            row.classList.remove('tsr59-action-row--over');
-        } else if (!selectedAction.dailyLimit || selectedAction.dailyLimit >= 999) {
-            limitBadge.textContent = '';
-            limitBadge.className = 'tsr59-limit-badge';
-            limitEl.textContent = '';
-            row.classList.remove('tsr59-action-row--over');
-        } else {
-            const limit = selectedAction.dailyLimit;
-            let limitText = `${qty}/${limit}`;
-            if (selectedAction.dailyLimitPoints && selectedAction.dailyLimitPoints !== limit) {
-                limitText += ` шт (макс ${selectedAction.dailyLimitPoints} б.)`;
-            }
-            
-            limitEl.textContent = `(${selectedAction.ranks} · ${selectedAction.limit})`;
-            
-            if (qty > limit) {
-                limitBadge.textContent = `⚠ Превышен лимит: ${limitText}`;
-                limitBadge.className = 'tsr59-limit-badge tsr59-limit-badge--over';
-                row.classList.add('tsr59-action-row--over');
-            } else if (qty === limit) {
-                limitBadge.textContent = `Лимит достигнут: ${limitText}`;
-                limitBadge.className = 'tsr59-limit-badge tsr59-limit-badge--warn';
-                row.classList.remove('tsr59-action-row--over');
-            } else {
-                limitBadge.textContent = limitText;
-                limitBadge.className = 'tsr59-limit-badge tsr59-limit-badge--ok';
-                row.classList.remove('tsr59-action-row--over');
-            }
-        }
-        
-        recalcReprieveTotal();
-    };
-
-    nameInput.addEventListener('input', () => {
-        const query = nameInput.value.trim().toLowerCase();
-        selectedAction = null;
-        updatePointsDisplay();
-
-        if (query.length < 1) {
-            suggestions.style.display = 'none';
-            return;
-        }
-
-        const matches = (window.TSR_ACTIONS_5_9 || []).filter(a => a.text.toLowerCase().includes(query)).slice(0, 8);
-        
-        if (matches.length === 0) {
-            suggestions.style.display = 'none';
-            return;
-        }
-
-        suggestions.innerHTML = matches.map((a, i) => `
-            <div class="tsr59-suggestion" data-idx="${i}">
-                <span class="tsr59-suggestion__text">${escapeHtml(a.text)}</span>
-                <span class="tsr59-suggestion__points">${a.points} б.</span>
             </div>
         `).join('');
-        suggestions.style.display = 'block';
 
-        suggestions.querySelectorAll('.tsr59-suggestion').forEach(el => {
-            el.addEventListener('click', () => {
-                const idx = parseInt(el.dataset.idx);
-                const chosen = matches[idx];
-                nameInput.value = chosen.text;
-                selectedAction = chosen;
-                suggestions.style.display = 'none';
-                qtyInput.value = 1;
-                updatePointsDisplay();
+        document.querySelectorAll('.tsr59-add-link-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const wrap = e.target.closest('.tsr59-links-wrap');
+                const newRow = document.createElement('div');
+                newRow.className = 'tsr59-link-row';
+                newRow.innerHTML = `
+                    <input type="url" class="tsr59-proof-link" placeholder="Ссылка на доказательство (https://...)">
+                    <button type="button" class="tsr59-remove-link-btn" title="Удалить">✕</button>
+                `;
+                wrap.insertBefore(newRow, e.target);
+                
+                newRow.querySelector('.tsr59-remove-link-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    newRow.remove();
+                });
             });
         });
-    });
-
-    nameInput.addEventListener('blur', () => {
-        setTimeout(() => suggestions.style.display = 'none', 150);
-    });
-
-    qtyInput.addEventListener('input', updatePointsDisplay);
-
-    row.querySelector('.tsr59-action-remove').addEventListener('click', () => {
-        row.remove();
-        renumberReprieveActions(container);
-        recalcReprieveTotal();
-    });
-
-    updatePointsDisplay();
-}
-
-function renumberReprieveActions(container) {
-    const rows = container.querySelectorAll('.tsr59-action-row');
-    rows.forEach((row, i) => {
-        row.dataset.index = i + 1;
-        const num = row.querySelector('.tsr59-action-num');
-        if (num) num.textContent = `${i + 1}.`;
-    });
-}
-
-function recalcReprieveTotal() {
-    let grandTotal = 0;
-
-    document.querySelectorAll('#rep_days_container .tsr59-day').forEach(day => {
-        let dayTotal = 0;
-        
-        day.querySelectorAll('.tsr59-action-row').forEach(row => {
-            const pointsText = row.querySelector('.tsr59-action-points').textContent;
-            const points = parseInt(pointsText.replace('Баллы: ', '')) || 0;
-            dayTotal += points;
-        });
-
-        const dayTotalEl = day.querySelector('.tsr59-day__total-value');
-        if (dayTotalEl) dayTotalEl.textContent = dayTotal;
-
-        grandTotal += dayTotal;
-    });
-
-    const grandEl = document.getElementById('rep_total_points');
-    const containerEl = document.getElementById('rep_total_container');
-    
-    if (grandEl) grandEl.textContent = grandTotal;
-
-    if (containerEl) {
-        if (grandTotal > 150) {
-            containerEl.style.borderColor = 'var(--error)';
-            containerEl.style.background = 'rgba(229, 62, 62, 0.1)';
-            grandEl.style.color = 'var(--error)';
-        } else {
-            containerEl.style.borderColor = 'var(--vp-accent-hover)';
-            containerEl.style.background = 'linear-gradient(135deg, rgba(168, 112, 60, 0.2), rgba(168, 112, 60, 0.08))';
-            grandEl.style.color = 'var(--vp-accent-hover)';
-        }
     }
+
+    rankSelect.addEventListener('change', renderChecklist);
+    renderChecklist();
+
+    document.getElementById('tsrRepGenerateBtn').addEventListener('click', generateTSRReprieve);
+    document.getElementById('tsrRepClearBtn').addEventListener('click', () => renderTSRReprieve());
+
+    document.getElementById('tsrRepCopyBtn').addEventListener('click', () => {
+        const code = document.getElementById('tsrRepCode').textContent;
+        navigator.clipboard.writeText(code).then(() => showMessage('Скопировано!', 'success'));
+    });
+
+    document.getElementById('tsrRepDownloadBtn').addEventListener('click', () => {
+        const code = document.getElementById('tsrRepCode').textContent;
+        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        saveAs(blob, `снятие_выговора_${new Date().toISOString().slice(0, 10)}.txt`);
+    });
 }
 
 function generateTSRReprieve() {
-    const name = document.getElementById('rep_name').value.trim() || 'Имя_Фамилия';
-    const reason = document.getElementById('rep_reason').value.trim() || 'Не указано';
-    const cityhallLink = document.getElementById('rep_cityhall_link').value.trim() || 'https://imgur.com/a/...';
-    const signature = document.getElementById('rep_signature').value.trim() || 'Вручную';
+    const name = document.getElementById('tsrRep_name').value.trim();
+    const selectedRankVal = document.getElementById('tsrRep_boss_select').value;
+    const currentRank = selectedRankVal || ((currentUser && currentUser.position) ? currentUser.position : 'Сотрудник');
     
-    const actions = [];
-    let totalPoints = 0;
-    let actionCounter = 1;
-    const warnings = [];
+    const docsPack = document.getElementById('tsrRep_docs_pack').value.trim();
+    const date = document.getElementById('tsrRep_date').value.trim();
+    const signature = document.getElementById('tsrRep_signature').value.trim();
 
-    document.querySelectorAll('#rep_days_container .tsr59-action-row').forEach(row => {
-        const actionName = row.querySelector('.rep-action-name').value.trim();
-        const qty = parseInt(row.querySelector('.rep-action-qty').value) || 1;
-        const link = row.querySelector('.rep-action-link').value.trim();
-        const pointsText = row.querySelector('.tsr59-action-points').textContent;
-        const points = parseInt(pointsText.replace('Баллы: ', '')) || 0;
-        
-        if (!actionName) return;
-        
-        const selectedAction = (window.TSR_ACTIONS_5_9 || []).find(a => a.text.toLowerCase() === actionName.toLowerCase());
-        if (selectedAction && selectedAction.dailyLimit && selectedAction.dailyLimit < 999 && qty > selectedAction.dailyLimit) {
-            warnings.push(`«${actionName}»: указано ${qty}, максимум ${selectedAction.dailyLimit} в день`);
-        }
+    const bossPos = 'Начальнику Тюрьмы Строгого Режима';
+    const boss = (window.TSR_BOSS && window.TSR_BOSS.username) ? window.TSR_BOSS.username : 'Francesco_France';
 
-        totalPoints += points;
-        
-        let displayName = actionName;
-        if (qty > 1) {
-            displayName += ` (x${qty})`;
-        }
+    const wraps = document.querySelectorAll('.tsr59-links-wrap');
+    let itemsBlock = '';
+    let checkedCount = 0;
+    const selectedItems = [];
 
-        actions.push({
-            num: actionCounter++,
-            name: displayName,
-            link: link || 'Тык'
+    wraps.forEach((wrap) => {
+        const text = wrap.dataset.item;
+        const inputs = wrap.querySelectorAll('.tsr59-proof-link');
+        
+        let linksArr = [];
+        inputs.forEach(inp => {
+            const val = inp.value.trim();
+            if (val) linksArr.push(val);
         });
+
+        if (linksArr.length > 0) {
+            checkedCount++;
+            selectedItems.push({ text, links: linksArr });
+        }
     });
 
-    if (totalPoints > 150) {
-        showError('Превышен лимит в 150 баллов! Уберите лишние пункты.');
+    if (checkedCount < 3) {
+        showError(`Нужно выполнить и прикрепить доказательства минимум для 3 пунктов (сейчас ${checkedCount})`);
         return;
     }
 
-    if (warnings.length > 0) {
-        const proceed = confirm(
-            'Внимание! Превышены дневные лимиты:\n\n' + warnings.join('\n') + '\n\nПродолжить генерацию?'
-        );
-        if (!proceed) return;
-    }
-
-    if (actions.length === 0) {
-        showError('Добавьте хотя бы один пункт работы');
-        return;
-    }
-
-    const today = new Date().toLocaleDateString('ru-RU');
-
-    const lineImg = `[IMG alt="bfkuOzG0e4kH5IKPsuBGLbGP9LBWXsD886Dvwkf-RquzpshIle3LHwid8n6mKaEFBFiNxyWCgjisr1eB-KCUC91WFQa910RvY0vMmV_i4_U7O7kaL3sYaJuIbkLN_0V4aCjvZCj1"]https://lh6.googleusercontent.com/bfkuOzG0e4kH5IKPsuBGLbGP9LBWXsD886Dvwkf-RquzpshIle3LHwid8n6mKaEFBFiNxyWCgjisr1eB-KCUC91WFQa910RvY0vMmV_i4_U7O7kaL3sYaJuIbkLN_0V4aCjvZCj1[/IMG]`;
-    const extraImg = `[IMG size="2039x771"]https://media.discordapp.net/attachments/1410665560739676172/1565758686754906224/MakeMSPgreatAgain.png?ex=6ae611e9&is=6ae4c069&hm=0b4ef52350e37472d364c3ef07008cb77adac355847a058d4d579f1ba992a970&=&format=webp&quality=lossless[/IMG]`;
-
-    let actionsHtml = '';
-    actions.forEach((act) => {
-        actionsHtml += `${act.num}) ${escapeBBCode(act.name)}: [URL='${act.link}']Тык[/URL]\n`;
+    selectedItems.forEach((item, idx) => {
+        const displayLinks = item.links.map(l => `[URL='${l}']Тык[/URL]`).join(', ');
+        itemsBlock += `${idx + 1}. ${item.text}: ${displayLinks}\n`;
     });
 
-    const code =
-`[CENTER]${lineImg}
-[I][B][FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5]Руководству Министерства Обороны:[/SIZE][/COLOR][/FONT][/B][/I]
-[FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5][I][B]От сотрудника Тюрьмы Лас-Вентурас [/B][/I][/SIZE][/COLOR][COLOR=rgb(184, 49, 47)][SIZE=5][I][B]${escapeBBCode(name)}[/B][/I][/SIZE][/COLOR]
-[COLOR=rgb(209, 213, 216)][SIZE=5][I][B]Прошу рассмотреть моё заявление на снятие служебного выговора
-${lineImg}
-Копия выписки из Мэрии: [URL='${cityhallLink}']Пакет документов[/URL]
-Количество выговоров: Выше
-Выписка из базы данных: Выше
-За что был получен выговор: ${escapeBBCode(reason)}
-${lineImg}
-Количество набранных баллов: ${totalPoints}
-Проделанная работа и доказательства выполнения:
-${actionsHtml}
-Дата: ${today}[/B][/I][/SIZE][/COLOR][/FONT]
-[B][I][FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5]Подпись: ${escapeBBCode(signature)}
-${lineImg}[/SIZE][/COLOR][/FONT]
-[B][I]${extraImg}[/I][/B][/I][/B][/CENTER]
-[B][I][FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5]${lineImg}[/SIZE][/COLOR][/FONT][/I][/B]`;
+    const lineImg = `[IMG size="928x20"]https://lh6.googleusercontent.com/bfkuOzG0e4kH5IKPsuBGLbGP9LBWXsD886Dvwkf-RquzpshIle3LHwid8n6mKaEFBFiNxyWCgjisr1eB-KCUC91WFQa910RvY0vMmV_i4_U7O7kaL3sYaJuIbkLN_0V4aCjvZCj1[/IMG]`;
 
-    document.getElementById('rep_result').style.display = 'block';
-    document.getElementById('rep_code').textContent = code;
-    showMessage(`Заявление сгенерировано. Всего баллов: ${totalPoints}`, 'success');
-}
+    const docsPackDisplay = docsPack ? `[URL='${docsPack}']Пакет документов[/URL]` : 'Выше';
 
-function copyTSRReprieve() {
-    const code = document.getElementById('rep_code').textContent;
-    navigator.clipboard.writeText(code).then(() => {
-        showMessage('Скопировано', 'success');
-    }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showMessage('Скопировано', 'success');
-    });
-}
+    const result = `[CENTER][B][I][B][I][I]${lineImg}[/I][/I][/B][/I][/B]
+[I][B][FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5]${bossPos}[/SIZE][/COLOR][/FONT][/B][/I]
+[FONT=courier new][COLOR=rgb(184, 49, 47)][SIZE=5][I][B]${boss}[/B][/I][/SIZE][/COLOR]
+[COLOR=rgb(209, 213, 216)][SIZE=5][I][B]От сотрудника: ${currentRank} [/B][/I][/SIZE][/COLOR][COLOR=rgb(184, 49, 47)][SIZE=5][I][B]${name}[/B][/I][/SIZE][/COLOR]
+[COLOR=rgb(209, 213, 216)][SIZE=5][I][B]ЗАЯВЛЕНИЕ
+[B][I][B][I][I]${lineImg}[/I][/I][/B][/I][/B]
+Я, ${currentRank} ${name}, прошу рассмотреть моё заявление на снятие дисциплинарного взыскания (выговора / спец. выговора).
+К заявлению прилагаю необходимую документацию и доказательства проделанной работы: ${docsPackDisplay}
+1. Ксерокопия документов (/stats + /time): Выше
+2. Доказательство наличия взыскания (/wbook или /history + /time): Выше
+3. Доказательство нахождения в списке сотрудников (/members + /time, где видно наличие выговора): Выше
+4. Доказательства проделанной работы (строго с /time): Выше
+[B][I][B][I][I]${lineImg}[/I][/I][/B][/I][/B]
+${itemsBlock}
+[B][I][B][I][I]${lineImg}[/I][/I][/B][/I][/B]
+Дата: [/B][/I][/SIZE][/COLOR][COLOR=rgb(250, 197, 28)][SIZE=5][I][B]${date}[/B][/I][/SIZE][/COLOR][/FONT]
+[B][I][FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5]Подпись: [/SIZE][/COLOR][COLOR=rgb(184, 49, 47)][SIZE=5]${signature}
+[B][I][B][I][I]${lineImg}[/I][/I][/B][/I][/B][/SIZE][/COLOR][/FONT][/I][/B][/CENTER]`;
 
-function downloadTSRReprieve() {
-    const code = document.getElementById('rep_code').textContent;
-    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
-    const dateStr = new Date().toISOString().slice(0, 10);
-    saveAs(blob, `Снятие_выговора_${dateStr}.txt`);
-    showMessage('Файл скачан', 'success');
+    document.getElementById('tsrRepResult').style.display = 'block';
+    document.getElementById('tsrRepCode').textContent = result;
+    showMessage('Отчёт сгенерирован', 'success');
 }
 
 window.renderTSRReprieve = renderTSRReprieve;
