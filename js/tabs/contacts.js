@@ -34,8 +34,22 @@ function renderContacts() {
                     <div class="contact-card__note">
                         Главный Администратор сайта и системы тестирования и Заместитель. Отвечает за техническую поддержку, исправление ошибок и обновления портала.
                     </div>
+                </div>
+
+                <div class="contact-card contact-card--curator">
+                    <div class="contact-card__head">
+                        <div class="contact-card__avatar">FF</div>
+                        <div class="contact-card__info">
+                            <div class="contact-card__name">Francesco_France</div>
+                            <div class="contact-card__position">Начальник Тюрьмы Строгого Режима</div>
+                        </div>
+                    </div>
+                    <div class="contact-card__row">
+                        <strong>Discord</strong>
+                        <span>—</span>
+                    </div>
                     <div class="contact-card__note">
-                        Актуальный Начальник Тюрьмы Строгого Режима. Отвечает за работу Тюрьмы, взаимодействие с другими организациями и соблюдение внутреннего распорядка. 
+                        Актуальный Начальник Тюрьмы Строгого Режима. Отвечает за работу Тюрьмы, взаимодействие с другими организациями и соблюдение внутреннего распорядка.
                     </div>
                 </div>
             </div>
@@ -44,4 +58,3 @@ function renderContacts() {
 }
 
 window.renderContacts = renderContacts;
-window.renderContactsGrid = renderContactsGrid;
