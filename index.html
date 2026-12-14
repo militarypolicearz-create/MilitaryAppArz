@@ -33,7 +33,12 @@
             <div class="auth-header">
                 <img src="favicon.png" alt="MP Badge">
                 <h2>Авторизация</h2>
-                <p class="auth-subtitle">Войдите в систему тестирования Военной Полиции</p>
+                <p class="auth-subtitle">Войдите в систему Тюрьмы Строгого Режима</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="authTabEmployee" data-mode="employee">Сотрудник</button>
+                <button class="auth-tab" id="authTabBoss" data-mode="boss">Руководство</button>
             </div>
 
             <div class="auth-body">
@@ -45,15 +50,26 @@
                     <datalist id="authPlayersList"></datalist>
                 </div>
 
-                <div class="auth-input-group">
-                    <label>Пароль</label>
+                <div class="auth-input-group" id="authPositionGroup" style="display: none;">
+                    <label>Ваша должность</label>
+                    <select id="authPosition">
+                        <option value="">— Выберите должность —</option>
+                        <option value="Надзиратель">Надзиратель</option>
+                        <option value="Начальник блока">Начальник блока</option>
+                        <option value="Инспектор">Инспектор</option>
+                        <option value="Начальник инспекции">Начальник инспекции</option>
+                    </select>
+                </div>
+
+                <div class="auth-input-group" id="authPasswordGroup" style="display: none;">
+                    <label>Пароль / код доступа</label>
                     <input type="password" id="authPassword" placeholder="Введите пароль" autocomplete="off">
                 </div>
 
                 <button class="btn auth-btn" id="authActionBtn">Войти в систему</button>
 
                 <div class="auth-footer">
-                    <span>Доступ только для сотрудников Военной Полиции</span>
+                    <span id="authFooterText">Доступ для сотрудников Тюрьмы Строгого Режима (должности 5–8)</span>
                 </div>
             </div>
         </div>
@@ -149,13 +165,16 @@
                             <div class="app-sidebar__subitem" data-subtab="tsr-parole">
                                 <span class="app-sidebar__sublabel">Условно-досрочное освобождение</span>
                             </div>
+                            <div class="app-sidebar__subitem" data-subtab="tsr-military-ticket">
+                                <span class="app-sidebar__sublabel">Продажа военных билетов</span>
+                            </div>
                             <div class="app-sidebar__subitem" data-subtab="tsr-charter">
                                 <span class="app-sidebar__sublabel">Устав Министерства Обороны</span>
                             </div>
                             <div class="app-sidebar__subitem" data-subtab="tsr-charter-tsr">
                                 <span class="app-sidebar__sublabel">Устав Тюрьмы Строгого Режима</span>
                             </div>
-                            <div class="app-sidebar__subitem" data-subtab="tsr-antibyat">
+                            <div class="app-sidebar__subitem" data-subtab="tsr-antibyat" style="display:none;">
                                 <span class="app-sidebar__sublabel">Анти-Блат</span>
                             </div>
                             <div class="app-sidebar__subitem" data-subtab="tsr-reports-59">
@@ -167,19 +186,19 @@
                         </div>
                     </div>
 
-                    <div class="app-sidebar__item" data-tab="members">
+                    <div class="app-sidebar__item" data-tab="members" style="display:none;">
                         <span class="app-sidebar__icon">☰</span>
                         <span class="app-sidebar__label">Пользователи</span>
                     </div>
-                    <div class="app-sidebar__item" data-tab="vp">
+                    <div class="app-sidebar__item" data-tab="vp" style="display:none;">
                         <span class="app-sidebar__icon">¶</span>
                         <span class="app-sidebar__label">Устав Военной Полиции</span>
                     </div>
-                    <div class="app-sidebar__item" data-tab="roleplay">
+                    <div class="app-sidebar__item" data-tab="roleplay" style="display:none;">
                         <span class="app-sidebar__icon">✎</span>
                         <span class="app-sidebar__label">Отыгровки</span>
                     </div>
-                    <div class="app-sidebar__item" data-tab="vp-reports">
+                    <div class="app-sidebar__item" data-tab="vp-reports" style="display:none;">
                         <span class="app-sidebar__icon">⎙</span>
                         <span class="app-sidebar__label">Отчёты Военной Полиции</span>
                     </div>
@@ -196,12 +215,19 @@
 
             <div class="app-main">
                 <div class="app-topbar">
-                    <div class="app-topbar__tabs">
-                        <div class="tab active" data-tab="exam">Экзамен</div>
-                        <div class="tab" data-tab="retraining">Переаттестация</div>
-                        <div class="tab" data-tab="decree">Постановления</div>
-                        <div class="tab" data-tab="claim">Судебные иски</div>
-                        <div class="tab" data-tab="admin">Админ</div>
+                    <div class="app-topbar__tabs" id="vpTabs">
+                        <div class="vp-tabs__trigger" id="vpTabsTrigger">
+                            <span class="vp-tabs__trigger-icon">⚔</span>
+                            <span class="vp-tabs__trigger-label">Военная Полиция</span>
+                            <span class="vp-tabs__trigger-arrow">▾</span>
+                        </div>
+                        <div class="vp-tabs__menu" id="vpTabsMenu">
+                            <div class="tab active" data-tab="exam">Экзамен</div>
+                            <div class="tab" data-tab="retraining">Переаттестация</div>
+                            <div class="tab" data-tab="decree">Постановления</div>
+                            <div class="tab" data-tab="claim">Судебные иски</div>
+                            <div class="tab" data-tab="admin">Админ</div>
+                        </div>
                     </div>
 
                     <div class="app-topbar__greeting" id="topbarGreeting"></div>
@@ -306,6 +332,7 @@
     <script src="js/tsr/tsr-report.js"></script>
     <script src="js/tsr/tsr-parole.js"></script>
     <script src="js/tsr/tsr-charter.js"></script>
+    <script src="js/tsr/tsr-military-ticket.js"></script>
     <script src="js/tsr/tsr-charter-tsr.js"></script>
     <script src="js/tsr/antibyat.js"></script>
     <script src="js/tsr/tsr-reports-5-9.js"></script>
