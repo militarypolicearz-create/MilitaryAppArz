@@ -159,6 +159,23 @@ function checkAuth() {
             return true;
         }
 
+        if (currentUser.type === 'tsr_deputy') {
+            const deputies = (typeof TSR_DEPUTIES !== 'undefined') ? TSR_DEPUTIES : [];
+            const dep = deputies.find(d =>
+                d.id === currentUser.id ||
+                (d.username && d.username.toLowerCase() === currentUser.username.toLowerCase())
+            );
+            if (dep) {
+                currentUser.username = dep.username;
+                currentUser.position = dep.position;
+                currentUser.type = 'tsr_deputy';
+                return true;
+            }
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('authDate');
+            return false;
+        }
+
         if (currentUser.permanent === true) {
             return true;
         }
