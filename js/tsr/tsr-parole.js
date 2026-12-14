@@ -2,87 +2,78 @@ function renderTSRParole() {
     if (typeof hideAllMainAreas === 'function') hideAllMainAreas();
     if (typeof showMainArea === 'function') showMainArea('tsrArea');
     if (typeof setBreadcrumbPath === 'function') {
-        setBreadcrumbPath(['Главная', 'Тюрьма Строгого Режима', 'УДО']);
+        setBreadcrumbPath(['Главная', 'Тюрьма Строгого Режима', 'Условно-досрочное освобождение']);
     }
     if (typeof hideWarningBanner === 'function') hideWarningBanner();
 
     const area = document.getElementById('tsrArea');
     if (!area) return;
 
+    const currentName = (currentUser && currentUser.username) ? currentUser.username : '';
+
     area.innerHTML = `
-        <div class="tsr-container">
-            <div class="tsr-header">
-                <h2 class="tsr-header__title">Условно-досрочное освобождение</h2>
-                <div class="tsr-header__subtitle">Заполните форму — текст для Discord сгенерируется автоматически</div>
+        <div class="tsr59-container">
+            <div class="tsr59-header">
+                <h2 class="tsr59-header__title">Условно-досрочное освобождение</h2>
+                <div class="tsr59-header__subtitle">Вставьте лог из чата — поля заполнятся автоматически</div>
             </div>
 
-            <div class="tsr-report-form">
-                <div class="tsr-report-row">
-                    <div class="tsr-report-field" style="grid-column: 1 / -1;">
+            <div class="tsr59-form">
+                <div class="tsr59-row">
+                    <div class="tsr59-field" style="grid-column: 1 / -1;">
                         <label>Вставьте лог из чата (автоматически заполнит поля ниже)</label>
-                        <div style="display: flex; gap: 8px;">
-                            <input type="text" id="parole_log_input" placeholder="[Тюрьма] Nick_Officer[123] выпустил заключенного Nick_Prisoner[456] на свободу! (за $ 80.000.000)" style="flex: 1;">
-                            <button class="btn small" id="paroleParseLogBtn">Распарсить</button>
-                        </div>
+                        <textarea id="tsrParole_log" rows="4" placeholder="[14:32:10] David_Nerious: ... /getjail ..."></textarea>
                     </div>
                 </div>
 
-                <div class="tsr-report-row">
-                    <div class="tsr-report-field">
-                        <label>Ваше имя и фамилия</label>
-                        <input type="text" id="parole_officer_name" placeholder="Например: Jan_Abobbi" list="paroleOfficersList">
-                        <datalist id="paroleOfficersList"></datalist>
+                <div class="tsr59-row">
+                    <div class="tsr59-field">
+                        <label>1. Ваше Имя Фамилия</label>
+                        <input type="text" id="tsrParole_name" value="${escapeHtml(currentName)}" placeholder="Имя_Фамилия">
                     </div>
-                    <div class="tsr-report-field">
-                        <label>Имя и фамилия заключенного</label>
-                        <input type="text" id="parole_prisoner_name" placeholder="Например: John_Doe">
-                    </div>
-                </div>
-
-                <div class="tsr-report-row">
-                    <div class="tsr-report-field">
-                        <label>Количество исправительных работ заключенного (/getjail id)</label>
-                        <input type="text" id="parole_prisoner_works" placeholder="Например: 250">
-                    </div>
-                    <div class="tsr-report-field">
-                        <label>Сумма проведения сделки</label>
-                        <input type="text" id="parole_amount" value="80.000.000" placeholder="80.000.000">
+                    <div class="tsr59-field">
+                        <label>2. Имя Фамилия заключённого УДО</label>
+                        <input type="text" id="tsrParole_prisoner" placeholder="Имя_Фамилия">
                     </div>
                 </div>
 
-                <div class="tsr-report-row">
-                    <div class="tsr-report-field" style="grid-column: 1 / -1;">
-                        <label>Дата и время выпуска (авто)</label>
-                        <input type="text" id="parole_datetime_display" readonly class="tsr-readonly">
+                <div class="tsr59-row tsr59-row--grid-2">
+                    <div class="tsr59-field">
+                        <label>3. Кол-во исправительных работ (/getjail + /time)</label>
+                        <input type="text" id="tsrParole_jail_link" placeholder="https://imgur.com/...">
+                    </div>
+                    <div class="tsr59-field">
+                        <label>5. Доказательства освобождения (/unpunish + /time)</label>
+                        <input type="text" id="tsrParole_unpunish_link" placeholder="https://imgur.com/...">
                     </div>
                 </div>
 
-                <div class="tsr-report-row">
-                    <div class="tsr-report-field">
-                        <label>Скриншот выпуска заключенного</label>
-                        <input type="text" id="parole_screenshot" value="Выше" readonly class="tsr-readonly">
+                <div class="tsr59-row">
+                    <div class="tsr59-field">
+                        <label>4. Сумма проведённой сделки</label>
+                        <input type="text" id="tsrParole_sum" placeholder="$160.000.000">
                     </div>
-                    <div class="tsr-report-field">
-                        <label>История наказаний заключенного (/showpunish от игрока)</label>
-                        <input type="text" id="parole_history" value="Выше" readonly class="tsr-readonly">
+                    <div class="tsr59-field">
+                        <label>5. РП-основание для получения скидки (при наличии)</label>
+                        <input type="text" id="tsrParole_reason" placeholder="-">
                     </div>
                 </div>
 
                 <div class="tsr-actions">
-                    <button class="tsr-btn-primary" id="paroleGenerateBtn">Сгенерировать УДО</button>
-                    <button class="btn ghost" id="paroleClearBtn">Очистить форму</button>
+                    <button class="tsr-btn-primary" id="tsrParoleGenerateBtn">Сгенерировать отчёт</button>
+                    <button class="btn ghost" id="tsrParoleClearBtn">Очистить</button>
                 </div>
             </div>
 
-            <div class="tsr-result" id="paroleResult" style="display: none;">
+            <div class="tsr-result" id="tsrParoleResult" style="display: none; margin-top: 20px;">
                 <div class="tsr-result__header">
-                    <h3>Готовый текст для Discord</h3>
+                    <h3>Готовый код отчёта</h3>
                     <div style="display: flex; gap: 0.625rem;">
-                        <button class="btn small" id="paroleCopyBtn">Скопировать</button>
-                        <button class="btn small ghost" id="paroleDownloadBtn">Скачать .txt</button>
+                        <button class="btn small" id="tsrParoleCopyBtn">Скопировать</button>
+                        <button class="btn small ghost" id="tsrParoleDownloadBtn">Скачать .txt</button>
                     </div>
                 </div>
-                <pre class="tsr-result__code" id="paroleCode"></pre>
+                <pre class="tsr-result__code" id="tsrParoleCode"></pre>
             </div>
         </div>
     `;
@@ -91,133 +82,109 @@ function renderTSRParole() {
 }
 
 function initTSRParole() {
-    if (typeof loadEmployeesData === 'function') {
-        const data = loadEmployeesData();
-        const names = Object.values(data)
-            .filter(e => e.username && e.username !== 'Вакантно')
-            .map(e => e.username);
-        const list = document.getElementById('paroleOfficersList');
-        if (list) list.innerHTML = names.map(n => `<option value="${n}">`).join('');
+    const logInput = document.getElementById('tsrParole_log');
+    if (logInput) {
+        logInput.addEventListener('input', () => parseTSRParoleLog(logInput.value));
     }
 
-    const officerInput = document.getElementById('parole_officer_name');
-    if (officerInput && typeof currentUser !== 'undefined' && currentUser) {
-        officerInput.value = currentUser.username || '';
-    }
+    document.getElementById('tsrParoleGenerateBtn').addEventListener('click', generateTSRParole);
 
-    updateParoleDateTime();
+    document.getElementById('tsrParoleClearBtn').addEventListener('click', () => {
+        renderTSRParole();
+    });
 
-    document.getElementById('paroleParseLogBtn')?.addEventListener('click', parseParoleLog);
-    document.getElementById('paroleGenerateBtn')?.addEventListener('click', generateTSRParole);
-    document.getElementById('paroleCopyBtn')?.addEventListener('click', copyTSRParole);
-    document.getElementById('paroleDownloadBtn')?.addEventListener('click', downloadTSRParole);
-    document.getElementById('paroleClearBtn')?.addEventListener('click', () => renderTSRParole());
-}
+    document.getElementById('tsrParoleCopyBtn').addEventListener('click', () => {
+        const code = document.getElementById('tsrParoleCode').textContent;
+        navigator.clipboard.writeText(code).then(() => showMessage('Скопировано!', 'success'));
+    });
 
-function parseParoleLog() {
-    const logInput = document.getElementById('parole_log_input');
-    if (!logInput) return;
-
-    const text = logInput.value.trim();
-    if (!text) {
-        showError('Вставьте строку из чата');
-        return;
-    }
-
-    // Ищем первое слово с подчеркиванием (ник офицера)
-    const nameRegex = /([a-zA-Z]+_[a-zA-Z]+)/g;
-    const names = [...text.matchAll(nameRegex)].map(m => m[1]);
-
-    if (names.length < 2) {
-        showError('Не удалось найти два ника в строке. Убедитесь, что там есть Ник_Фамилия.');
-        return;
-    }
-
-    const officerName = names[0];
-    const prisonerName = names[1];
-
-    // Ищем сумму (все цифры и точки после знака $)
-    const amountRegex = /\$\s*([\d.]+)/;
-    const amountMatch = text.match(amountRegex);
-    
-    let amount = "80.000.000"; // Если не найдем, оставим дефолт
-    if (amountMatch) {
-        amount = amountMatch[1];
-    }
-
-    const officerInput = document.getElementById('parole_officer_name');
-    const prisonerInput = document.getElementById('parole_prisoner_name');
-    const amountInput = document.getElementById('parole_amount');
-
-    if (officerInput) officerInput.value = officerName;
-    if (prisonerInput) prisonerInput.value = prisonerName;
-    if (amountInput) amountInput.value = amount;
-
-    showMessage('Поля заполнены из лога', 'success');
-}
-
-function updateParoleDateTime() {
-    const display = document.getElementById('parole_datetime_display');
-    if (!display) return;
-
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, '0');
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year = now.getFullYear();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-    display.value = `${day}.${month}.${year} ${hours}:${minutes}`;
-}
-
-function generateTSRParole() {
-    const officerName = document.getElementById('parole_officer_name').value.trim() || 'Имя_Фамилия';
-    const prisonerName = document.getElementById('parole_prisoner_name').value.trim() || 'Имя_Фамилия';
-    const works = document.getElementById('parole_prisoner_works').value.trim() || '0';
-    const amount = document.getElementById('parole_amount').value.trim() || '80.000.000';
-    const datetime = document.getElementById('parole_datetime_display').value;
-    const screenshot = document.getElementById('parole_screenshot').value;
-    const history = document.getElementById('parole_history').value;
-
-    const result =
-`Ваше имя и фамилия: ${officerName}
-Имя и фамилия заключенного: ${prisonerName}
-Количество исправительных работ заключенного (/getjail id): ${works}
-Сумма проведения сделки: ${amount}
-Дата и время выпуска: ${datetime}
-Скриншот выпуска заключенного: ${screenshot}
-История наказаний заключенного (/showpunish от игрока): ${history}`;
-
-    document.getElementById('paroleResult').style.display = 'block';
-    document.getElementById('paroleCode').textContent = result;
-    showMessage('УДО сгенерировано!', 'success');
-}
-
-function copyTSRParole() {
-    const code = document.getElementById('paroleCode').textContent;
-    navigator.clipboard.writeText(code).then(() => {
-        showMessage('Текст скопирован в буфер обмена!', 'success');
-    }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showMessage('Текст скопирован!', 'success');
+    document.getElementById('tsrParoleDownloadBtn').addEventListener('click', () => {
+        const code = document.getElementById('tsrParoleCode').textContent;
+        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        saveAs(blob, `УДО_${new Date().toISOString().slice(0, 10)}.txt`);
     });
 }
 
-function downloadTSRParole() {
-    const code = document.getElementById('paroleCode').textContent;
-    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
-    const dateStr = new Date().toISOString().slice(0, 10);
-    saveAs(blob, `УДО_${dateStr}.txt`);
-    showMessage('Файл скачан', 'success');
+function parseTSRParoleLog(text) {
+    if (!text || !text.trim()) return;
+
+    const prisonerInput = document.getElementById('tsrParole_prisoner');
+    const jailInput = document.getElementById('tsrParole_jail_link');
+    const unpunishInput = document.getElementById('tsrParole_unpunish_link');
+    const sumInput = document.getElementById('tsrParole_sum');
+    const reasonInput = document.getElementById('tsrParole_reason');
+
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
+
+    let foundPrisoner = '';
+
+    for (const line of lines) {
+        const getjailMatch = line.match(/(\[getjail\]|\[getjail\s*:?\]|\/getjail)/i);
+        if (getjailMatch && jailInput && !jailInput.value) {
+            const urlMatch = line.match(/https?:\/\/\S+/);
+            if (urlMatch) jailInput.value = urlMatch[0];
+        }
+
+        const unpunishMatch = line.match(/\[unpunish|\[unpunish\s*:?\]|\/unpunish/i);
+        if (unpunishMatch && unpunishInput && !unpunishInput.value) {
+            const urlMatch = line.match(/https?:\/\/\S+/);
+            if (urlMatch) unpunishInput.value = urlMatch[0];
+        }
+
+        const sumMatch = line.match(/(?:\$|₽|USD|RUB)\s?[\d.,]+(?:\s?(?:млн|млрд|тыс|k|m|kk|kkk|м))?/i);
+        if (sumMatch && sumInput) {
+            sumInput.value = sumMatch[0].trim();
+        }
+
+        const prisonerChatMatch = line.match(/^\[[^\]]+\]\s*([A-Za-zА-Яа-яЁё]+_[A-Za-zА-Яа-яЁё]+)\s*:/);
+        if (prisonerChatMatch && !foundPrisoner) {
+            foundPrisoner = prisonerChatMatch[1];
+        }
+
+        const prisonerIdMatch = line.match(/(?:заключ[её]нн(?:ый|ого)|УДО|ID)\s*[:\-]?\s*([A-Za-zА-Яа-яЁё]+_[A-Za-zА-Яа-яЁё]+)/i);
+        if (prisonerIdMatch && !foundPrisoner) {
+            foundPrisoner = prisonerIdMatch[1];
+        }
+    }
+
+    if (prisonerInput && foundPrisoner) {
+        prisonerInput.value = foundPrisoner;
+    }
+
+    const reasonMatch = text.match(/(?:скидк[аи]|основани[ея])\s*[:\-]?\s*([^\n]+)/i);
+    if (reasonMatch && reasonInput && !reasonInput.value) {
+        const val = reasonMatch[1].trim();
+        if (val && !val.toLowerCase().includes('https')) {
+            reasonInput.value = val;
+        }
+    }
 }
 
-window.renderTSRParole = renderTSRParole;
-window.generateTSRParole = generateTSRParole;
-window.copyTSRParole = copyTSRParole;
-window.downloadTSRParole = downloadTSRParole;
-window.parseParoleLog = parseParoleLog;
+function generateTSRParole() {
+    const name = document.getElementById('tsrParole_name').value.trim() || 'Имя_Фамилия';
+    const prisoner = document.getElementById('tsrParole_prisoner').value.trim() || 'Имя_Фамилия';
+    const jailLink = document.getElementById('tsrParole_jail_link').value.trim();
+    const unpunishLink = document.getElementById('tsrParole_unpunish_link').value.trim();
+    const sum = document.getElementById('tsrParole_sum').value.trim() || '-';
+    const reason = document.getElementById('tsrParole_reason').value.trim() || '-';
+
+    const jailDisplay = jailLink ? `[URL='${jailLink}'][B]тык[/B][/URL]` : '-';
+    const unpunishDisplay = unpunishLink ? `[URL='${unpunishLink}'][B][I][SIZE=5]тык[/SIZE][/I][/B][/URL]` : '-';
+
+    const lineImg = `[IMG size="928x20"]https://lh6.googleusercontent.com/bfkuOzG0e4kH5IKPsuBGLbGP9LBWXsD886Dvwkf-RquzpshIle3LHwid8n6mKaEFBFiNxyWCgjisr1eB-KCUC91WFQa910RvY0vMmV_i4_U7O7kaL3sYaJuIbkLN_0V4aCjvZCj1[/IMG]`;
+
+    const result = `[CENTER][B][I][I]${lineImg}[/I]
+[FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5]1. Ваша Имя Фамилия: [/SIZE][COLOR=rgb(184, 49, 47)][SIZE=5]${name}[/SIZE][/COLOR][/COLOR][/FONT][/I][/B]
+[FONT=courier new][COLOR=rgb(209, 213, 216)][SIZE=5][I][B]2. Имя Фамилия заключенного УДО: [/B][/I][/SIZE][COLOR=rgb(184, 49, 47)][SIZE=5][I][B]${prisoner}[/B][/I][/SIZE][/COLOR][/COLOR]
+[COLOR=rgb(209, 213, 216)][SIZE=5][I][B]3. Кол-во исправительных работ [/getjail + /time]: [/B]${jailDisplay}
+[B]4. Сумма проведенной сделки: ${sum}
+5. РП-основание для получения скидки (при наличии): ${reason}
+5. Доказательства освобождении заключенных (/unpunish + /time): [/B][/I][/SIZE]${unpunishDisplay}
+[B][I][SIZE=5][B][I][I]${lineImg}[/I][/I][/B][/SIZE][/I][/B][/COLOR][/FONT][/CENTER]`;
+
+    document.getElementById('tsrParoleResult').style.display = 'block';
+    document.getElementById('tsrParoleCode').textContent = result;
+    showMessage('Отчёт по УДО сгенерирован', 'success');
+}
+
+window.renderTSRParole = renderTSRParole;pa
