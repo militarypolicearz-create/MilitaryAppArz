@@ -400,3 +400,90 @@
     max-height: 520px;
     overflow-y: auto;
 }
+.tsr59-dropdown {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.tsr59-dropdown__btn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--vp-border);
+    background: rgba(0,0,0,0.25);
+    color: var(--text-bright);
+    font-family: inherit;
+    font-size: 0.95em;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s ease;
+}
+
+.tsr59-dropdown__btn:hover {
+    border-color: var(--vp-border-strong);
+    background: rgba(168, 112, 60, 0.08);
+}
+
+.tsr59-dropdown.open .tsr59-dropdown__btn {
+    border-color: var(--vp-accent);
+    box-shadow: 0 0 0 3px var(--vp-accent-glow);
+}
+
+.tsr59-dropdown__arrow {
+    color: var(--vp-accent-hover);
+    transition: transform 0.25s ease;
+    font-size: 0.85em;
+}
+
+.tsr59-dropdown.open .tsr59-dropdown__arrow {
+    transform: rotate(180deg);
+}
+
+.tsr59-dropdown__menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 300px;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--vp-border-strong);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    animation: fadeIn 0.15s ease-out;
+}
+
+.tsr59-dropdown.open .tsr59-dropdown__menu {
+    display: block;
+}
+
+.tsr59-dropdown__menu::-webkit-scrollbar {
+    width: 6px;
+}
+.tsr59-dropdown__menu::-webkit-scrollbar-thumb {
+    background: var(--vp-accent);
+    border-radius: 3px;
+}
+
+.tsr59-dropdown__item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.88em;
+    color: var(--text-bright);
+    line-height: 1.35;
+    border-bottom: 1px solid rgba(168, 112, 60, 0.08);
+    transition: background 0.15s ease;
+}
+
+.tsr59-dropdown__item:last-child {
+    border-bottom: none;
+}
+
+.tsr59-dropdown__item:hover {
+    background: rgba(168, 112, 60, 0.15);
+}
