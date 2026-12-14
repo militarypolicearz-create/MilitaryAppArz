@@ -46,7 +46,7 @@ function renderContacts() {
                     </div>
                     <div class="contact-card__row">
                         <strong>Discord</strong>
-                        <span>—</span>
+                        <span>abimaze</span>
                     </div>
                     <div class="contact-card__note">
                         Актуальный Начальник Тюрьмы Строгого Режима. Отвечает за работу Тюрьмы, взаимодействие с другими организациями и соблюдение внутреннего распорядка.
