@@ -15,81 +15,32 @@ function renderContacts() {
         <div class="contacts-container">
             <div class="contacts-header">
                 <h2 class="contacts-header__title">Контактные данные</h2>
-                <div class="contacts-header__subtitle">Актуальные контакты руководства Военной Полиции</div>
+                <div class="contacts-header__subtitle">Актуальные контакты руководства Тюрьмы Строгого Режима</div>
             </div>
 
-            <div class="contacts-grid" id="contactsGrid"></div>
-
-            <div class="contacts-footer">
-                <span>© Arizona RP | Военная Полиция</span>
+            <div class="contacts-grid">
+                <div class="contact-card contact-card--admin">
+                    <div class="contact-card__head">
+                        <div class="contact-card__avatar">JA</div>
+                        <div class="contact-card__info">
+                            <div class="contact-card__name">Jan_Abobbi</div>
+                            <div class="contact-card__position">Главный Администратор</div>
+                        </div>
+                    </div>
+                    <div class="contact-card__row">
+                        <strong>Discord</strong>
+                        <span>trombes</span>
+                    </div>
+                    <div class="contact-card__note">
+                        Главный Администратор сайта и системы тестирования. Отвечает за техническую поддержку, исправление ошибок и обновления портала.
+                    </div>
+                    <div class="contact-card__note">
+                        Актуальный Начальник Тюрьмы Строгого Режима. Отвечает за работу Тюрьмы, взаимодействие с другими организациями и соблюдение внутреннего распорядка. 
+                    </div>
+                </div>
             </div>
         </div>
     `;
-
-    renderContactsGrid();
-}
-
-function renderContactsGrid() {
-    const grid = document.getElementById('contactsGrid');
-    if (!grid) return;
-
-    const contacts = [
-        {
-            name: 'Jan_Abobbi',
-            position: ' Главный Администратор',
-            discord: 'trombes',
-            note: 'Главный Администратор сайта и системы тестирования Военной Полиции. Отвечает за техническую поддержку и обновления.',
-            tier: 'admin'
-        },
-        {
-            name: 'Dobriy_Abobbi',
-            position: 'Куратор Военной Полиции',
-            discord: 'h0llyshet',
-            note: 'Куратор ВП, отвечает за работу подразделения и взаимодействие с другими организациями.',
-            tier: 'curator'
-        },
-        {
-            name: 'Chaffy_Waschington',
-            position: 'Заместитель Куратора ВП',
-            discord: 'karliona.',
-            note: 'Заместитель Куратора ВП, отвечает за административные вопросы и координацию деятельности подразделения.',
-            tier: 'deputy'
-        },
-        {
-            name: 'Ralph_Laurence',
-            position: 'Заместитель Куратора ВП',
-            discord: 'glagol163',
-            note: 'Заместитель Куратора ВП, отвечает за оперативные вопросы и взаимодействие с сотрудниками подразделения.',
-            tier: 'deputy'
-        }
-    ];
-
-    grid.innerHTML = contacts.map(contact => {
-        const isVacant = contact.name === 'Вакантно';
-        return `
-            <div class="contact-card contact-card--${contact.tier} ${isVacant ? 'contact-card--vacant' : ''}">
-                <div class="contact-card__head">
-                    <div class="contact-card__avatar">${isVacant ? '?' : getInitials(contact.name)}</div>
-                    <div class="contact-card__info">
-                        <div class="contact-card__name">${escapeHtml(contact.name)}</div>
-                        <div class="contact-card__position">${escapeHtml(contact.position)}</div>
-                    </div>
-                </div>
-                ${contact.discord ? `
-                    <div class="contact-card__row">
-                        <span>Discord</span>
-                        <strong>${escapeHtml(contact.discord)}</strong>
-                    </div>
-                ` : `
-                    <div class="contact-card__row contact-card__row--empty">
-                        <span>Discord</span>
-                        <strong>не указан</strong>
-                    </div>
-                `}
-                ${contact.note ? `<div class="contact-card__note">${escapeHtml(contact.note)}</div>` : ''}
-            </div>
-        `;
-    }).join('');
 }
 
 window.renderContacts = renderContacts;
