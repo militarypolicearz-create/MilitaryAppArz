@@ -264,6 +264,8 @@ function initSidebar() {
                 if (typeof renderTSRMilitaryTicket === 'function') renderTSRMilitaryTicket();
             } else if (subtab === 'tsr-antibyat') {
                 if (typeof renderAntiByat === 'function') renderAntiByat();
+            } else if (subtab === 'tsr-praise') {
+                if (typeof renderTSRPraise === 'function') renderTSRPraise();
             } else if (subtab === 'tsr-reports-59') {
                 if (typeof renderTSRReports59 === 'function') renderTSRReports59();
             } else if (subtab === 'tsr-reprieve') {
