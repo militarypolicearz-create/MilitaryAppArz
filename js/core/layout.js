@@ -149,8 +149,9 @@ function openDiscord() {
     if (typeof renderDiscord === 'function') renderDiscord();
 }
 
-
 function openExamTab() {
+    if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) return;
+
     hideAllMainAreas();
     showMainArea('mainArea');
     const userCard = document.getElementById('userCard');
@@ -162,6 +163,8 @@ function openExamTab() {
 }
 
 function openRetrainingTab() {
+    if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) return;
+
     hideAllMainAreas();
     showMainArea('mainArea');
     const userCard = document.getElementById('userCard');
@@ -173,6 +176,8 @@ function openRetrainingTab() {
 }
 
 function openDecreeTab() {
+    if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) return;
+
     hideAllMainAreas();
     showMainArea('decreeArea');
     setBreadcrumb('Постановления');
@@ -181,6 +186,8 @@ function openDecreeTab() {
 }
 
 function openClaimTab() {
+    if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) return;
+
     hideAllMainAreas();
     showMainArea('claimArea');
     setBreadcrumb('Судебные иски');
@@ -189,6 +196,8 @@ function openClaimTab() {
 }
 
 function openAdminTab() {
+    if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) return;
+
     if (typeof authenticateAdmin === 'function' && !authenticateAdmin()) {
         clearTopbarActive();
         openExamTab();
@@ -251,6 +260,8 @@ function initSidebar() {
                 if (typeof renderTSRParole === 'function') renderTSRParole();
             } else if (subtab === 'tsr-charter') {
                 if (typeof renderTSRCharter === 'function') renderTSRCharter();
+            } else if (subtab === 'tsr-military-ticket') {
+                if (typeof renderTSRMilitaryTicket === 'function') renderTSRMilitaryTicket();
             } else if (subtab === 'tsr-antibyat') {
                 if (typeof renderAntiByat === 'function') renderAntiByat();
             } else if (subtab === 'tsr-reports-59') {
@@ -265,9 +276,31 @@ function initSidebar() {
 }
 
 function initTopbarTabs() {
+    const tabsWrapper = document.getElementById('vpTabs');
+    const trigger = document.getElementById('vpTabsTrigger');
+
+    if (trigger && tabsWrapper) {
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) return;
+            tabsWrapper.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!tabsWrapper.contains(e.target)) {
+                tabsWrapper.classList.remove('open');
+            }
+        });
+    }
+
     document.querySelectorAll('.app-topbar__tabs .tab').forEach(tab => {
         tab.addEventListener('click', () => {
             const tabId = tab.dataset.tab;
+
+            if (typeof isPermanentEmployee === 'function' && isPermanentEmployee()) {
+                return;
+            }
+
             clearSidebarActive();
             clearSidebarSubActive();
             closeAllSidebarGroups();
