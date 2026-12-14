@@ -1,6 +1,6 @@
 const TEST_COUNT = 15;
 const INACTIVITY_TIMEOUT = 20000;
-const AUTH_EXPIRY_DAYS = 14;
+const AUTH_EXPIRY_DAYS = 90;
 
 const ADMIN_PASSWORD = "TryX9kTo77PassLm2TheQ8Exam2025RZx3kP9But5IfY6You2LoseN4t5202BvC7BanW1ForTheWholeLife2520";
 
@@ -10,7 +10,7 @@ const FIXED_ACCESS_CODES = {
     'curator':          'Kx7amP9qqL2rrT5vvN8wwE3yyU6bbY9',
     'senior_officer_2': 'Bv4cnQ8wwE3yyU6kkF7ddS4jjR2ccJ9',
     'senior_officer_1': 'Zc9djR2kkF7ddS4xxP1vvN8ggT6bbY3',
-    
+
     'officer_2':        'Hm3gT6xxP1vvN8qqL2rT5mmP9kF4zz',
     'officer_9':        'Wq5bY9ccJ4zzM2ffD3pH6sK1nR7tt',
     'officer_6':        'Lr8fD3sK6pV1xQ4mW7eT2yU5qqWw',
@@ -34,7 +34,7 @@ const FIXED_EMPLOYEE_STRUCTURE = [
     { id: 'senior_officer_2', position: 'Заместитель Куратора ВП', type: 'senior_officer', username: 'Вакантно' },
     { id: 'senior_officer_1', position: 'Заместитель Куратора ВП', type: 'senior_officer', username: 'Вакантно' },
 
-    { id: 'officer_3',        position: 'Офицер ВП',               type: 'officer',       username: 'Christoffer_Olds' },
+    { id: 'officer_3',        position: 'Офицер ВП',               type: 'officer',       username: 'Вакантно' },
     { id: 'officer_9',        position: 'Офицер ВП',               type: 'officer',       username: 'Вакантно' },
     { id: 'officer_6',        position: 'Офицер ВП',               type: 'officer',       username: 'Вакантно' },
     { id: 'officer_5',        position: 'Офицер ВП',               type: 'officer',       username: 'Вакантно' },
@@ -56,9 +56,42 @@ window.TSR_BOSS = {
     id: 'tsr_boss',
     position: 'Начальник ТСР',
     type: 'tsr_boss',
-    username: 'Jan_Abobbi',
+    username: 'Francesco_France',
     password: 'Rt7kLm2Nq9Wv4Xz8Bp3Sc6Vf1Hg5Jd0K'
 };
+
+const TSR_DEPUTIES = [
+    {
+        id: 'tsr_deputy_1',
+        position: 'Зам. Начальника ТСР',
+        type: 'tsr_deputy',
+        username: 'Jan_Abobbi',
+        password: 'Zx8vN3mK7pQ2wR5tY1uI4oP6aS9dF0'
+    },
+    {
+        id: 'tsr_deputy_2',
+        position: 'Зам. Начальника ТСР',
+        type: 'tsr_deputy',
+        username: 'Вакантно',
+        password: 'Cv5bN8mK2pQ7wR1tY4uI9oP3aS6dF0'
+    },
+    {
+        id: 'tsr_deputy_3',
+        position: 'Зам. Начальника ТСР',
+        type: 'tsr_deputy',
+        username: 'Вакантно',
+        password: 'Bn3mK9pQ4wR2tY7uI1oP5aS8dF0cV'
+    },
+    {
+        id: 'tsr_deputy_4',
+        position: 'Зам. Начальника ТСР',
+        type: 'tsr_deputy',
+        username: 'Вакантно',
+        password: 'Mk7pQ1wR5tY3uI8oP2aS6dF9cV4bN'
+    }
+];
+window.TSR_DEPUTIES = TSR_DEPUTIES;
+
 const GREETINGS = {
     cadet: [
         "Добро пожаловать, курсант. Ты только начинаешь свой путь в Военной Полиции. Впереди много испытаний, но мы верим в тебя.",
@@ -96,6 +129,27 @@ const GREETINGS = {
         "Приветствую, Начальник ТСР. Все посты укомплектованы, отчёты готовы. Система ждёт ваших приказов.",
         "Начальник на связи. Контроль над Тюрьмой Строгого Режима восстановлен. Все системы работают штатно.",
         "Добро пожаловать, Начальник. Тюрьма Строгого Режима находится под вашим присмотром. Ни один заключённый не сбежит."
+    ],
+    tsr_deputy: [
+        "Приветствую, Зам. Начальника. Тюрьма под вашим присмотром, посты распределены, ждём распоряжений.",
+        "С возвращением, Заместитель. Порядок в блоках держится на вашей дисциплине.",
+        "Зам. Начальника на связи. Заключённые в карцерах, охрана на местах — работаем.",
+        "Рады видеть вас, Заместитель. Ваш опыт — опора для всего состава ТСР.",
+        "Приветствую, Зам. Начальника ТСР. Отчёты готовы, система ждёт ваших указаний.",
+        "Добро пожаловать, Заместитель. Контроль над Тюрьмой Строгого Режима в ваших руках.",
+        "Зам. Начальника, рад видеть. Сегодня вы — старший на объекте, действуйте решительно."
+    ],
+    tsr_employee: [
+        "С возвращением в строй, сотрудник ТСР. Порядок в блоке начинается с тебя.",
+        "Рад видеть тебя на посту. Заключённые под контролем, когда ты начеку.",
+        "Сотрудник ТСР на связи. Устав в голове, ключи на поясе — работаем.",
+        "Добро пожаловать, сотрудник. Твоя дисциплина — залог спокойствия в Тюрьме Строгого Режима.",
+        "Смена принята. Следи за периметром и не давай спуску нарушителям порядка.",
+        "Ты снова в системе. Камеры закрыты, посты распределены — приступай к обязанностям.",
+        "Приветствую, сотрудник ТСР. Помни: халатность на посту дорого обходится.",
+        "На связи состав ТСР. Держи рацию включённой и докладывай вовремя.",
+        "Сотрудник, твой пост ждёт. Проверь снаряжение и заступай.",
+        "Добро пожаловать в Тюрьму Строгого Режима. Сегодня ты — щит порядка."
     ]
 };
 
