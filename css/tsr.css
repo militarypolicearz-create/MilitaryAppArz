@@ -364,3 +364,39 @@
     font-size: 0.82em;
     line-height: 1.7;
 }
+.tsr59-header__notice {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(168, 112, 60, 0.15);
+    border: 1px solid var(--vp-border-strong);
+    border-left: 4px solid var(--vp-accent);
+    border-radius: 8px;
+    color: var(--vp-accent-hover);
+    font-weight: 600;
+    font-size: 0.9em;
+    display: inline-block;
+}
+
+/* ============================================================
+   ПРОДАЖА ВОЕННЫХ БИЛЕТОВ
+   ============================================================ */
+
+#tsrTicket_log {
+    min-height: 80px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.88em;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+#tsrTicket_log:focus {
+    outline: none;
+    border-color: var(--vp-accent);
+    box-shadow: 0 0 0 3px var(--vp-accent-glow);
+    background: rgba(0, 0, 0, 0.35);
+}
+
+#tsrTicketResult .tsr-result__code {
+    max-height: 520px;
+    overflow-y: auto;
+}
