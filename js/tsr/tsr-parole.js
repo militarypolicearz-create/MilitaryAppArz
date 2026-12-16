@@ -119,43 +119,36 @@ function parseTSRParoleLog(text) {
     let foundPrisoner = '';
 
     for (const line of lines) {
-        const getjailMatch = line.match(/(\[getjail\]|\[getjail\s*:?\]|\/getjail)/i);
+        const releaseMatch = line.match(/выпустил заключенного\s+([A-Za-zА-Яа-яЁё]+_[A-Za-zА-Яа-яЁё]+)/i);
+        if (releaseMatch && releaseMatch[1] && prisonerInput) {
+            prisonerInput.value = releaseMatch[1].replace(/\[.*?\]$/, '').trim();
+        }
+
+        const sumMatch = line.match(/\(за\s*(?:[^\d]*?)(\d[\d\s.,]*)\)/i)
+            || line.match(/за\s*(?:[^\d]*?)(\d[\d\s.,]*)/i);
+        if (sumMatch && sumMatch[1] && sumInput) {
+            const cleanNum = sumMatch[1].replace(/\s/g, '').trim();
+            sumInput.value = `$${cleanNum}`;
+        }
+
+        const getjailMatch = line.match(/\/getjail/i);
         if (getjailMatch && jailInput && !jailInput.value) {
             const urlMatch = line.match(/https?:\/\/\S+/);
             if (urlMatch) jailInput.value = urlMatch[0];
         }
 
-        const unpunishMatch = line.match(/\[unpunish|\[unpunish\s*:?\]|\/unpunish/i);
+        const unpunishMatch = line.match(/\/unpunish/i);
         if (unpunishMatch && unpunishInput && !unpunishInput.value) {
             const urlMatch = line.match(/https?:\/\/\S+/);
             if (urlMatch) unpunishInput.value = urlMatch[0];
         }
 
-        const sumMatch = line.match(/(?:\$|₽|USD|RUB)\s?[\d.,]+(?:\s?(?:млн|млрд|тыс|k|m|kk|kkk|м))?/i);
-        if (sumMatch && sumInput) {
-            sumInput.value = sumMatch[0].trim();
-        }
-
-        const prisonerChatMatch = line.match(/^\[[^\]]+\]\s*([A-Za-zА-Яа-яЁё]+_[A-Za-zА-Яа-яЁё]+)\s*:/);
-        if (prisonerChatMatch && !foundPrisoner) {
-            foundPrisoner = prisonerChatMatch[1];
-        }
-
-        const prisonerIdMatch = line.match(/(?:заключ[её]нн(?:ый|ого)|УДО|ID)\s*[:\-]?\s*([A-Za-zА-Яа-яЁё]+_[A-Za-zА-Яа-яЁё]+)/i);
-        if (prisonerIdMatch && !foundPrisoner) {
-            foundPrisoner = prisonerIdMatch[1];
-        }
-    }
-
-    if (prisonerInput && foundPrisoner) {
-        prisonerInput.value = foundPrisoner;
-    }
-
-    const reasonMatch = text.match(/(?:скидк[аи]|основани[ея])\s*[:\-]?\s*([^\n]+)/i);
-    if (reasonMatch && reasonInput && !reasonInput.value) {
-        const val = reasonMatch[1].trim();
-        if (val && !val.toLowerCase().includes('https')) {
-            reasonInput.value = val;
+        const reasonMatch = text.match(/(?:скидк[аи]|основани[ея])\s*[:\-]?\s*([^\n]+)/i);
+        if (reasonMatch && reasonInput && !reasonInput.value) {
+            const val = reasonMatch[1].trim();
+            if (val && !val.toLowerCase().includes('https')) {
+                reasonInput.value = val;
+            }
         }
     }
 }
