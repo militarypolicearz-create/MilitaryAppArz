@@ -1,4 +1,8 @@
 function renderTSRReport() {
+    if (typeof isTSRManagement === 'function' && !isTSRManagement()) {
+    showError('Доступно только руководству ТСР');
+    return;
+    }
     if (typeof hideAllMainAreas === 'function') hideAllMainAreas();
     if (typeof showMainArea === 'function') showMainArea('tsrArea');
     if (typeof setBreadcrumbPath === 'function') {
