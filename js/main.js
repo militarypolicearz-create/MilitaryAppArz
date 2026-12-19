@@ -61,10 +61,12 @@ function initUI() {
         if (currentUsernameDisplay) currentUsernameDisplay.textContent = currentUser.username;
         if (currentUserRoleDisplay) currentUserRoleDisplay.textContent = `— ${currentUser.position}`;
         if (avatar) {
-            const icons = { curator: '★', senior_officer: '◆', officer: '●', cadet: '○' };
+            const icons = { curator: '★', senior_officer: '◆', officer: '●', cadet: '○', tsr_boss: '⚖', tsr_deputy: '✦' };
             avatar.textContent = icons[currentUser.type] || '·';
         }
 
+        if (typeof applyPermanentRestrictions === 'function') applyPermanentRestrictions();
+        if (typeof applyTSRManagementRestrictions === 'function') applyTSRManagementRestrictions();
         if (typeof updateRankMessage === 'function') updateRankMessage();
         if (typeof openHome === 'function') openHome();
     } else {
