@@ -1,163 +1,103 @@
+let currentTSRRoleplayTab = 'lectures';
+
 function renderRoleplay() {
     if (typeof hideAllMainAreas === 'function') hideAllMainAreas();
     if (typeof showMainArea === 'function') showMainArea('roleplayArea');
-    if (typeof setBreadcrumb === 'function') setBreadcrumb('Отыгровки');
+    if (typeof setBreadcrumbPath === 'function') {
+        setBreadcrumbPath(['Главная', 'Тюрьма Строгого Режима', 'Отыгровки']);
+    }
     if (typeof hideWarningBanner === 'function') hideWarningBanner();
 
     const area = document.getElementById('roleplayArea');
     if (!area) return;
 
-    const items = (typeof roleplayDB !== 'undefined') ? roleplayDB : [];
-
     area.innerHTML = `
-        <div class="roleplay-container">
-            <div class="roleplay-header">
-                <h2 class="roleplay-header__title">Отыгровки Военной Полиции</h2>
-                <div class="roleplay-header__subtitle">Готовые RP-команды для типовых ситуаций на службе</div>
-                <div class="roleplay-header__count">${items.length}</div>
+        <div class="tsr59-container">
+            <div class="tsr59-header">
+                <h2 class="tsr59-header__title">Отыгровки Тюрьмы Строгого Режима</h2>
+                <div class="tsr59-header__subtitle">Полезные материалы и готовые команды для службы</div>
             </div>
 
-            <div class="roleplay-grid" id="roleplayGrid"></div>
+            <div class="tsr-roleplay-tabs">
+                <button class="tsr-roleplay-tab ${currentTSRRoleplayTab === 'ss' ? 'active' : ''}" data-tab="ss">Скриншот ситуации</button>
+                <button class="tsr-roleplay-tab ${currentTSRRoleplayTab === 'lectures' ? 'active' : ''}" data-tab="lectures">Лекции</button>
+            </div>
+
+            <div id="tsrRoleplayContent"></div>
         </div>
     `;
 
-    renderRoleplayGrid();
-}
-
-/* ============ Подстановка данных текущего пользователя ============ */
-function getRoleplayContext() {
-    if (typeof currentUser === 'undefined' || !currentUser) {
-        return {
-            username: "Имя_Фамилия",
-            position: "Ваша должность",
-            rank: "(Курсант/Офицер/Старший Офицер)"
-        };
-    }
-
-    const rankMap = {
-        cadet: "Курсант",
-        officer: "Офицер",
-        senior_officer: "Старший Офицер",
-        curator: "Куратор"
-    };
-
-    return {
-        username: currentUser.username || "Имя_Фамилия",
-        position: currentUser.position || "Ваша должность",
-        rank: rankMap[currentUser.type] || "Сотрудник"
-    };
-}
-
-function applyRoleplayContext(text) {
-    if (!text) return text;
-    const ctx = getRoleplayContext();
-    return text
-        .replace(/\{\{username\}\}/g, ctx.username)
-        .replace(/\{\{position\}\}/g, ctx.position)
-        .replace(/\{\{rank\}\}/g, ctx.rank);
-}
-
-/* ============ Рендер карточек ============ */
-function renderRoleplayGrid() {
-    const grid = document.getElementById('roleplayGrid');
-    if (!grid) return;
-
-    const items = (typeof roleplayDB !== 'undefined') ? roleplayDB : [];
-
-    if (items.length === 0) {
-        grid.innerHTML = `
-            <div class="roleplay-empty">
-                <div class="roleplay-empty__title">Список отыгровок пуст</div>
-                <div class="roleplay-empty__text">Добавьте записи в файл js/data/roleplay.js</div>
-            </div>
-        `;
-        return;
-    }
-
-    grid.innerHTML = items.map((item, index) => {
-        const commandsHtml = item.commands.map(cmd => {
-            const cmdCopy = { ...cmd };
-            cmdCopy.text = applyRoleplayContext(cmd.text);
-            return renderRoleplayCommand(cmdCopy);
-        }).join('');
-
-        return `
-            <div class="roleplay-card" style="animation-delay: ${index * 0.05}s">
-                <div class="roleplay-card__head">
-                    <div class="roleplay-card__number">${item.id}</div>
-                    <div class="roleplay-card__titles">
-                        <div class="roleplay-card__title">${escapeHtml(item.title)}</div>
-                        ${item.description ? `<div class="roleplay-card__desc">${escapeHtml(item.description)}</div>` : ''}
-                    </div>
-                    <button class="roleplay-card__copy" data-item-id="${item.id}" title="Скопировать все отыгровки">
-                        Копировать
-                    </button>
-                </div>
-
-                <div class="roleplay-card__body">
-                    ${commandsHtml}
-                </div>
-            </div>
-        `;
-    }).join('');
-
-    grid.querySelectorAll('.roleplay-card__copy').forEach(btn => {
+    area.querySelectorAll('.tsr-roleplay-tab').forEach(btn => {
         btn.addEventListener('click', () => {
-            const itemId = parseInt(btn.dataset.itemId);
-            const item = items.find(i => i.id === itemId);
-            if (!item) return;
+            currentTSRRoleplayTab = btn.dataset.tab;
+            area.querySelectorAll('.tsr-roleplay-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderTSRRoleplayContent();
+        });
+    });
 
-            const text = item.commands.map(cmd => {
-                const finalText = applyRoleplayContext(cmd.text);
-                if (cmd.type === 'text') return finalText;
-                return `/${cmd.type} ${finalText}`;
-            }).join('\n');
+    renderTSRRoleplayContent();
+}
 
-            navigator.clipboard.writeText(text).then(() => {
-                showMessage(`«${item.title}» скопировано`, 'success');
-            }).catch(() => {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-                showMessage(`«${item.title}» скопировано`, 'success');
+function renderTSRRoleplayContent() {
+    const container = document.getElementById('tsrRoleplayContent');
+    if (!container) return;
+
+    const db = (typeof roleplayDB !== 'undefined' ? roleplayDB : []);
+
+    if (currentTSRRoleplayTab === 'ss') {
+        const items = db.filter(x => x.category === 'ss');
+        if (items.length === 0) { container.innerHTML = ''; return; }
+
+        container.innerHTML = items.map((item, idx) => `
+            <div class="tsr-roleplay-card">
+                <div class="tsr-roleplay-card__head">
+                    <div class="tsr-roleplay-card__num">${idx + 1}</div>
+                    <div class="tsr-roleplay-card__info">
+                        <div class="tsr-roleplay-card__title">${escapeHtml(item.title)}</div>
+                        <div class="tsr-roleplay-card__subtitle">${escapeHtml(item.description || '')}</div>
+                    </div>
+                    <button class="btn small tsr-roleplay-copy-btn" data-copy-idx="${idx}">Копировать</button>
+                </div>
+                <div class="tsr-roleplay-card__body">
+                    <pre class="tsr-roleplay-ss-text">${escapeHtml(item.text || '')}</pre>
+                </div>
+            </div>
+        `).join('');
+
+        container.querySelectorAll('.tsr-roleplay-copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = items[parseInt(btn.dataset.copyIdx)];
+                navigator.clipboard.writeText(item.text || '').then(() => showMessage('Скопировано!', 'success'));
             });
         });
-    });
+    } else if (currentTSRRoleplayTab === 'lectures') {
+        const items = db.filter(x => x.category === 'lecture');
+        if (items.length === 0) { container.innerHTML = ''; return; }
 
-    grid.querySelectorAll('.roleplay-command').forEach(row => {
-        row.addEventListener('click', () => {
-            const text = row.dataset.copyText || row.textContent.trim();
-            navigator.clipboard.writeText(text).then(() => {
-                showMessage('Команда скопирована', 'success');
-            }).catch(() => {});
-        });
-    });
-}
-
-function renderRoleplayCommand(cmd) {
-    if (cmd.type === 'text') {
-        return `
-            <div class="roleplay-command roleplay-command--text" data-copy-text="${escapeHtml(cmd.text)}">
-                <span class="roleplay-command__text">${escapeHtml(cmd.text)}</span>
+        container.innerHTML = items.map((item, idx) => `
+            <div class="tsr-roleplay-card">
+                <div class="tsr-roleplay-card__head">
+                    <div class="tsr-roleplay-card__num">${idx + 1}</div>
+                    <div class="tsr-roleplay-card__info">
+                        <div class="tsr-roleplay-card__title">${escapeHtml(item.title)}</div>
+                        <div class="tsr-roleplay-card__subtitle">${escapeHtml(item.description || '')}</div>
+                    </div>
+                    <button class="btn small tsr-roleplay-copy-btn" data-copy-idx="${idx}">Копировать</button>
+                </div>
+                <div class="tsr-roleplay-card__body">
+                    <pre class="tsr-roleplay-lecture-text">${escapeHtml(item.text || '')}</pre>
+                </div>
             </div>
-        `;
+        `).join('');
+
+        container.querySelectorAll('.tsr-roleplay-copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = items[parseInt(btn.dataset.copyIdx)];
+                navigator.clipboard.writeText(item.text || '').then(() => showMessage('Скопировано!', 'success'));
+            });
+        });
     }
-
-    const prefix = `/${cmd.type}`;
-    const fullText = `${prefix} ${cmd.text}`;
-
-    return `
-        <div class="roleplay-command roleplay-command--${cmd.type}" data-copy-text="${escapeHtml(fullText)}">
-            <span class="roleplay-command__prefix">${prefix}</span>
-            <span class="roleplay-command__text">${escapeHtml(cmd.text)}</span>
-        </div>
-    `;
 }
 
 window.renderRoleplay = renderRoleplay;
-window.renderRoleplayGrid = renderRoleplayGrid;
-window.applyRoleplayContext = applyRoleplayContext;
-window.getRoleplayContext = getRoleplayContext;
