@@ -65,7 +65,7 @@ const TSR_DEPUTIES = [
         id: 'tsr_deputy_1',
         position: 'Зам. Начальника ТСР',
         type: 'tsr_deputy',
-        username: 'Jan_Abobbi',
+        username: 'Вакантно',
         password: 'Zx8vN3mK7pQ2wR5tY1uI4oP6aS9dF0'
     },
     {
@@ -86,7 +86,7 @@ const TSR_DEPUTIES = [
         id: 'tsr_deputy_4',
         position: 'Зам. Начальника ТСР',
         type: 'tsr_deputy',
-        username: 'Вакантно',
+        username: 'Akira_France',
         password: 'Mk7pQ1wR5tY3uI8oP2aS6dF9cV4bN'
     }
 ];
