@@ -72,7 +72,7 @@ const TSR_DEPUTIES = [
         id: 'tsr_deputy_2',
         position: 'Зам. Начальника ТСР',
         type: 'tsr_deputy',
-        username: 'Evgeniy_Pinkman',
+        username: 'Slayer_Gardner',
         password: 'Cv5bN8mK2pQ7wR1tY4uI9oP3aS6dF0'
     },
     {
